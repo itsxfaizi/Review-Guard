@@ -1,0 +1,13 @@
+/.git
+/.venv
+/frontend
+/data
+/datasets
+/artifacts
+/deployment/model
+/tests
+/scripts
+/docs
+**/__pycache__
+**/*.pyc
+**/.env*

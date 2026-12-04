@@ -24,6 +24,7 @@ dist/
 build/
 coverage/
 .turbo/
+*.tsbuildinfo
 .vercel/
 npm-debug.log*
 yarn-debug.log*
@@ -46,6 +47,12 @@ data/
 !data/README.md
 datasets/
 artifacts/
+/deployment/model/*
+!/deployment/model/README.md
+!/deployment/model/MODEL_CARD.md
+!/deployment/model/MODEL_TERMS.md
+!/deployment/model/manifest.json
+!/deployment/model/pipeline.joblib
 results/
 runs/
 experiments/outputs/
@@ -75,3 +82,8 @@ checkpoints/
 Thumbs.db
 .idea/
 .vscode/
+
+# Frontend test outputs
+frontend/playwright-report/
+frontend/test-results/
+frontend/next-env.d.ts

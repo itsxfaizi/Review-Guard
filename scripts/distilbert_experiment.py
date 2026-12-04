@@ -53,8 +53,11 @@ def safe_orchestration(manifest=SPLITS, output=OUT/'runs', resume=True):
         tasks.append({'track':track,'fold':fold,'path':str(dest),'existing':status,'action':action})
     return tasks
 
+def evaluated_label(row):
+    return int(row.get('threshold_predicted_label', row['predicted_label']))
+
 def metrics(rows):
-    y=np.array([int(r['true_label']) for r in rows]); pred=np.array([int(r['predicted_label']) for r in rows]); score=np.array([float(r['raw_deceptive_score']) for r in rows])
+    y=np.array([int(r['true_label']) for r in rows]); pred=np.array([evaluated_label(r) for r in rows]); score=np.array([float(r['raw_deceptive_score']) for r in rows])
     if not np.isfinite(score).all(): raise ValueError('Non-finite score')
     return {'n':len(rows),'accuracy':float(accuracy_score(y,pred)),
       'precision':float(precision_score(y,pred)) if np.any(pred==1) else None,
@@ -82,7 +85,7 @@ def select_threshold(scores, labels):
     choices=sorted(set([0.0,1.0,*map(float,scores)])); return max(choices,key=lambda t:(f1_score(labels,np.asarray(scores)>=t,zero_division=0),t))
 
 def compare_svm(distil_rows, track, fold, baseline=BASE/'predictions.csv'):
-    rows=read_csv(baseline); svm=[r for r in rows if r['track']==track and r['fold']==fold and r['model']=='linear_svm' and r['feature']=='char']
+    rows=read_csv(baseline); svm=[r for r in rows if r['track']==track and r['fold']==fold and r['model']=='linear_svm_char' and r['feature']=='char']
     d={r['review_id']:r for r in distil_rows}; s={r['review_id']:r for r in svm}
     if len(d)!=len(distil_rows) or len(s)!=len(svm) or d.keys()!=s.keys(): raise ValueError('Prediction IDs do not exactly match character SVM')
     if any(int(d[k]['true_label'])!=int(s[k]['true_label']) for k in d): raise ValueError('Labels differ from SVM baseline')
@@ -118,9 +121,9 @@ def evaluate_groups(rows):
     for field,key in [('subgroup','subgroups'),('hotel','hotels')]:
         for value in sorted({r[field] for r in rows}):output[key][value]=metrics([r for r in rows if r[field]==value])
     for r in rows:
-        if int(r['predicted_label'])!=int(r['true_label']):
+        if evaluated_label(r)!=int(r['true_label']):
             output['errors'].append({'review_id':r['review_id'],'hotel':r['hotel'],'subgroup':r['subgroup'],
-              'true_label':int(r['true_label']),'predicted_label':int(r['predicted_label']),
+              'true_label':int(r['true_label']),'predicted_label':evaluated_label(r),
               'error_type':'false_positive' if int(r['true_label'])==0 else 'false_negative',
               'raw_deceptive_score':float(r['raw_deceptive_score'])})
     return output
@@ -158,7 +161,9 @@ def evaluate_saved_predictions(path, calibration=None):
     rows=read_csv(path)
     if calibration:
         p=apply_temperature([[float(r['logit_truthful']),float(r['logit_deceptive'])] for r in rows],calibration['temperature'])[:,1]
-        for r,score in zip(rows,p):r['calibrated_deceptive_probability']=float(score)
+        for r,score in zip(rows,p):
+            r['calibrated_deceptive_probability']=float(score)
+            r['threshold_predicted_label']=int(score>=calibration['threshold'])
     return evaluate_groups(rows)
 
 def execute_fold(task, output_root=OUT/'runs', train_command=True):
@@ -173,7 +178,7 @@ def execute_fold(task, output_root=OUT/'runs', train_command=True):
     dest.mkdir(parents=True,exist_ok=True)
     log=dest/'training.log'
     if train_command:
-        cmd=[str(ROOT/'.venv/Scripts/python.exe'),str(ROOT/'scripts/distilbert_pipeline.py'),
+        cmd=[sys.executable,str(ROOT/'scripts/distilbert_pipeline.py'),
              '--track',task['track'],'--fold',task['fold'],'--output-dir',str(dest)]
         with log.open('w',encoding='utf8') as f:subprocess.run(cmd,cwd=ROOT,stdout=f,stderr=subprocess.STDOUT,check=True)
     cfg=json.loads((dest/'config.json').read_text(encoding='utf8'))
@@ -184,7 +189,10 @@ def execute_fold(task, output_root=OUT/'runs', train_command=True):
         return [{**records[r['review_id']]} for r in mine if r['partition']==part]
     train_rows=materialize('train'); val_rows=materialize('validation'); test_rows=materialize('test')
     model,device=load_model(dest/'best',cfg['device']); tokenizer=load_tokenizer(dest/'best')
+    with (dest/'best/model.safetensors').open('rb') as checkpoint:
+        checkpoint_hash=hashlib.file_digest(checkpoint,'sha256').hexdigest()
     prov={'model':MODEL,'checkpoint_revision':REVISION,'checkpoint_path':str((dest/'best').resolve()),
+          'checkpoint_sha256':checkpoint_hash,
           'config_sha256':hashlib.sha256(json.dumps(cfg,sort_keys=True).encode()).hexdigest()}
     validation=predict_partition(val_rows,model,tokenizer,device,int(cfg['max_length']),task['track'],task['fold'],'validation')
     for row in validation:row.update(prov)
@@ -261,12 +269,12 @@ def main():
       'epochs':3,'optimizer':'AdamW','learning_rate':2e-5,'weight_decay':.01,'scheduler':'linear','warmup_ratio':.1,
       'checkpoint_selection':'lowest validation loss','calibration':'validation-only temperature scaling',
       'threshold':'validation-only maximum deceptive-class F1; ties select higher threshold',
+      'classification_rule':'calibrated deceptive probability at or above the locked validation threshold',
       'primary_metrics':['accuracy','precision','recall','f1','roc_auc','confusion_matrix'],
       'positive_label':'deceptive=1','test_tuning':False}
     prereg_path=OUT/'runs/preregistered_protocol.json';prereg_path.parent.mkdir(parents=True,exist_ok=True)
     if prereg_path.exists() and json.loads(prereg_path.read_text())!=prereg:raise SystemExit('Existing pre-registration differs; refusing to alter protocol.')
     prereg_path.write_text(json.dumps(prereg,indent=2),encoding='utf8')
-    py=ROOT/'.venv/Scripts/python.exe'
     for task in tasks:
         if task['action']=='skip':continue
         try: execute_fold(task,a.output)

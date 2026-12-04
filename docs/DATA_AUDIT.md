@@ -23,7 +23,7 @@ The original archive is retained unchanged at the ignored local path `data\raw\o
 
 ## README and licence
 
-The archive README states: “This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Unported License.” Its attribution instruction reads: “If you use any of this data in your work, please cite the appropriate associated paper (described above).” The bundled `LICENSE` is the authoritative full text. Whether the non-commercial terms permit use in the planned public-facing service is unresolved; confirm before product use. No dataset content is redistributed by this repository.
+The archive README states: “This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Unported License.” Its attribution instruction reads: “If you use any of this data in your work, please cite the appropriate associated paper (described above).” The bundled `LICENSE` is the authoritative full text. The subsequent researcher reply and current public-use assessment are recorded in [the rights review](RIGHTS_REVIEW.md). No dataset content is redistributed by this repository.
 
 The README says positive truthful reviews came from TripAdvisor; positive deceptive reviews from Mechanical Turk; negative truthful reviews from Expedia, Hotels.com, Orbitz, Priceline, TripAdvisor, and Yelp; and negative deceptive reviews from Mechanical Turk. It states preprocessing was made consistent where possible but notes differences; consult the papers for details.
 

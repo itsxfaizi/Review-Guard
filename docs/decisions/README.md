@@ -5,3 +5,4 @@ Use a short ADR for material choices that affect architecture, data handling, ev
 ## Records
 
 - [ADR-0001: Minimal frontend/backend separation](ADR-0001-minimal-frontend-backend.md) — accepted.
+- [ADR-0002 Local API boundary](ADR-0002-local-api-boundary.md) — implemented for local verification.

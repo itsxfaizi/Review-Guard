@@ -63,16 +63,26 @@ class ExperimentTests(unittest.TestCase):
  def test_metrics_and_calibration_validation_only(self):
   rows=[{'true_label':0,'predicted_label':0,'raw_deceptive_score':.1},{'true_label':1,'predicted_label':1,'raw_deceptive_score':.9}]
   self.assertEqual(metrics(rows)['f1'],1.0)
+  threshold_rows=[{**row,'threshold_predicted_label':0} for row in rows]
+  self.assertEqual(metrics(threshold_rows)['f1'],0.0)
+  self.assertEqual(metrics(threshold_rows)['roc_auc'],1.0)
   c=fit_calibrator([[2,0],[0,2]],[0,1]);self.assertEqual(c['fit_partition'],'validation')
   self.assertEqual(apply_temperature([[0,1]],c['temperature']).shape,(1,2))
   self.assertGreaterEqual(select_threshold([.1,.9],[0,1]),.9)
- def test_svm_comparison_rejects_mismatch(self):
+ def test_svm_comparison_matches_saved_schema_and_rejects_mismatch(self):
   with tempfile.TemporaryDirectory() as td:
    p=Path(td)/'b.csv'
    with p.open('w',newline='') as f:
-    w=csv.DictWriter(f,fieldnames='track fold model feature review_id true_label predicted_label'.split());w.writeheader();w.writerow(dict(track='original_benchmark',fold='fold1',model='linear_svm',feature='char',review_id='a',true_label=1,predicted_label=1))
+    w=csv.DictWriter(f,fieldnames='track fold model feature review_id true_label predicted_label decision_score'.split())
+    w.writeheader()
+    w.writerow(dict(track='original_benchmark',fold='fold1',model='linear_svm_char',feature='char',
+                    review_id='a',true_label=1,predicted_label=1,decision_score=.8))
    d=[dict(review_id='b',true_label=1,predicted_label=1,raw_deceptive_score=.9)]
    with self.assertRaises(ValueError):compare_svm(d,'original_benchmark','fold1',p)
+   d[0]['review_id']='a'
+   distil, svm=compare_svm(d,'original_benchmark','fold1',p)
+   self.assertEqual(distil['f1'],1.0)
+   self.assertEqual(svm['f1'],1.0)
  def test_independent_verifier_rejects_bad_checksum(self):
   with tempfile.TemporaryDirectory() as td:
    p=Path(td)/'bad.zip';p.write_bytes(b'bad')
@@ -90,6 +100,22 @@ class ExperimentTests(unittest.TestCase):
   with self.assertRaises(ValueError):calibration_artifact(validation,{'v2'},'fold',{})
   result=calibration_artifact(validation,{'test'},'fold',{})
   self.assertEqual(result['fit_partition'],'validation');self.assertEqual(result['threshold_fit_partition'],'validation')
+ def test_verifier_recomputes_locked_validation_threshold(self):
+  from scripts.distilbert_experiment import write_predictions
+  from scripts.verify_distilbert_artifacts import verify_validation
+  fields=dict(track='original_benchmark',fold='fold1',partition='validation',hotel='hotel',subgroup='positive')
+  predictions=[dict(fields,review_id='a',true_label='0',logit_truthful=2,logit_deceptive=0),
+               dict(fields,review_id='b',true_label='1',logit_truthful=0,logit_deceptive=2)]
+  cal=calibration_artifact(predictions,set(),'fold',{})
+  for row in predictions:
+   row['config_sha256']=cal['config_sha256']
+  manifest=[dict(row,label=row['true_label']) for row in predictions]
+  with tempfile.TemporaryDirectory() as td:
+   path=Path(td)/'validation_predictions.csv'
+   write_predictions(path,predictions)
+   verify_validation(path,cal,manifest)
+   with self.assertRaisesRegex(AssertionError,'threshold'):
+    verify_validation(path,dict(cal,threshold=.2),manifest)
  def test_independent_verifier_rejects_corrupted_prediction_fixtures(self):
   from scripts.verify_distilbert_artifacts import verify,ROOT
   with open(ROOT/'artifacts/experiments/baselines/predictions.csv',encoding='utf8') as f:baseline=list(csv.DictReader(f))

@@ -1,0 +1,31 @@
+# Public noncommercial model release. Render builds this image from the reviewed repository.
+FROM --platform=linux/amd64 python:3.13.18-slim-bookworm
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    REVIEWGUARD_BUNDLE=/opt/reviewguard/model
+
+WORKDIR /opt/reviewguard/app
+
+COPY requirements-serving.lock /tmp/requirements-serving.lock
+RUN test -s /tmp/requirements-serving.lock \
+    && python -m pip install --no-cache-dir --require-hashes -r /tmp/requirements-serving.lock \
+    && find /usr/local/lib/python3.13/site-packages -type d \( -name tests -o -name test \) -prune -exec rm -rf {} + \
+    && rm -rf /usr/local/lib/python3.13/site-packages/sklearn/datasets/data \
+    && find /usr/local/lib/python3.13/site-packages -type d -name __pycache__ -prune -exec rm -rf {} +
+
+COPY reviewguard ./reviewguard
+COPY deployment/model/pipeline.joblib deployment/model/manifest.json deployment/model/MODEL_CARD.md deployment/model/MODEL_TERMS.md /opt/reviewguard/model/
+
+ARG REVIEWGUARD_EXPECTED_PIPELINE_SHA256
+RUN test -n "$REVIEWGUARD_EXPECTED_PIPELINE_SHA256" \
+    && printf '%s  %s\n' "$REVIEWGUARD_EXPECTED_PIPELINE_SHA256" /opt/reviewguard/model/pipeline.joblib | sha256sum --check --status \
+    && python -c 'from pathlib import Path; from reviewguard.serving import load_pipeline; load_pipeline(Path("/opt/reviewguard/model"))'
+
+RUN useradd --system --uid 10001 --create-home reviewguard \
+    && chown -R reviewguard:reviewguard /opt/reviewguard
+
+USER 10001:10001
+EXPOSE 7860
+CMD ["sh", "-c", "exec uvicorn reviewguard.api:app --host 0.0.0.0 --port ${PORT:-7860} --workers 1 --no-proxy-headers --no-access-log"]

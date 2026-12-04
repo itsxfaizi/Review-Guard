@@ -1,0 +1,17 @@
+/.git
+/.venv
+/frontend
+/data
+/datasets
+/artifacts
+/tests
+/scripts
+/docs
+/deployment/model/*
+!/deployment/model/pipeline.joblib
+!/deployment/model/manifest.json
+!/deployment/model/MODEL_CARD.md
+!/deployment/model/MODEL_TERMS.md
+**/__pycache__
+**/*.pyc
+**/.env*

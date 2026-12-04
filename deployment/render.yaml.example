@@ -1,0 +1,18 @@
+# Example for the approved nonproduction demo; import only after publishing the
+# reviewed repository and setting the exact frontend origin.
+services:
+  - type: web
+    name: reviewguard-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.render
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: REVIEWGUARD_ORIGINS
+        sync: false
+      - key: REVIEWGUARD_BUNDLE
+        value: /opt/reviewguard/model
+      - key: REVIEWGUARD_EXPECTED_PIPELINE_SHA256
+        value: ee0557b5fa96eaa87af9b7524d2702669cbc10a70a67da0301ecf1ec6fdd6a28
