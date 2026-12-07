@@ -29,7 +29,7 @@ export default function Home() {
     try {
       const outcome = await analyze(
         text,
-        process.env.NEXT_PUBLIC_REVIEWGUARD_API_URL,
+        process.env.NEXT_PUBLIC_REVIEWGUARD_API_ORIGIN,
         undefined,
         undefined,
         requestController.current.signal,

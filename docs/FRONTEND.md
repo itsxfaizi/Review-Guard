@@ -25,11 +25,11 @@ pnpm with current --version
 ```sh
 cd ~/Documents/ReviewGuard/Review-Guard/frontend
 pnpm with current install
-NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_REVIEWGUARD_API_URL=http://127.0.0.1:8000 \
+NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_REVIEWGUARD_API_ORIGIN=http://127.0.0.1:8000 \
   pnpm with current dev --hostname localhost --port 3000
 ```
 
-Open `http://localhost:3000`. The frontend expects `NEXT_PUBLIC_REVIEWGUARD_API_URL` to be an HTTP(S) origin, with no path prefix or credentials. Set it when starting development or building production output. Next.js embeds it in the client build. Use `localhost` for the frontend in this setup so the browser origin matches the API's allowlist.
+Open `http://localhost:3000`. The frontend expects `NEXT_PUBLIC_REVIEWGUARD_API_ORIGIN` to be an HTTP(S) origin, with no path prefix or credentials. Set it when starting development or building production output. Next.js embeds it in the client build. Use `localhost` for the frontend in this setup so the browser origin matches the API's allowlist.
 
 ## Behavior
 
@@ -46,7 +46,7 @@ cd ~/Documents/ReviewGuard/Review-Guard/frontend
 pnpm with current install
 pnpm with current exec playwright install chromium
 export NEXT_TELEMETRY_DISABLED=1
-export NEXT_PUBLIC_REVIEWGUARD_API_URL=http://127.0.0.1:8001
+export NEXT_PUBLIC_REVIEWGUARD_API_ORIGIN=http://127.0.0.1:8001
 pnpm with current typecheck
 pnpm with current lint
 pnpm with current test

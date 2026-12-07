@@ -15,8 +15,8 @@ const webServer: PlaywrightTestConfig["webServer"] = [
 ];
 
 if (process.env.REVIEWGUARD_E2E_REAL === "1") {
-  if (process.env.NEXT_PUBLIC_REVIEWGUARD_API_URL !== api) {
-    throw new Error(`Set NEXT_PUBLIC_REVIEWGUARD_API_URL=${api} before building and running real-API tests.`);
+  if (process.env.NEXT_PUBLIC_REVIEWGUARD_API_ORIGIN !== api) {
+    throw new Error(`Set NEXT_PUBLIC_REVIEWGUARD_API_ORIGIN=${api} before building and running real-API tests.`);
   }
   if (process.env.REVIEWGUARD_E2E_EXTERNAL_API !== "1") webServer.push({
     command: ".venv/bin/python -m uvicorn reviewguard.api:app --host 127.0.0.1 --port 8001 --workers 1 --no-proxy-headers --no-access-log",

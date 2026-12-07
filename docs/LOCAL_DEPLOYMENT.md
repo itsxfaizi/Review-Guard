@@ -58,7 +58,7 @@ In `frontend/`, use the pinned Node and pnpm versions, install with the frozen l
 ```sh
 cd frontend
 corepack pnpm install --frozen-lockfile
-NEXT_PUBLIC_REVIEWGUARD_API_URL=http://localhost:7860 corepack pnpm dev
+NEXT_PUBLIC_REVIEWGUARD_API_ORIGIN=http://localhost:7860 corepack pnpm dev
 ```
 
 The frontend will allow the user to enter a review and will show the API as unavailable if the local container is stopped or not ready. Review text remains in the page until the user clears it or leaves the page. Do not use a public domain or expose the local port to the internet through this procedure.

@@ -221,7 +221,7 @@ for (const width of [390, 1440]) {
     });
     await submit.click();
     const response = await result;
-    expect(new URL(response.url()).origin).toBe(process.env.NEXT_PUBLIC_REVIEWGUARD_API_URL);
+    expect(new URL(response.url()).origin).toBe(process.env.NEXT_PUBLIC_REVIEWGUARD_API_ORIGIN);
     expect(response.status(), "The model-loaded analysis request must return HTTP 200").toBe(200);
     expect(response.headers()["x-content-type-options"]).toBe("nosniff");
     expect(response.headers()["cache-control"]).toBe("no-store");
