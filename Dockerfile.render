@@ -18,7 +18,7 @@ RUN test -s /tmp/requirements-serving.lock \
 COPY reviewguard ./reviewguard
 COPY deployment/model/pipeline.joblib deployment/model/manifest.json deployment/model/MODEL_CARD.md deployment/model/MODEL_TERMS.md /opt/reviewguard/model/
 
-ARG REVIEWGUARD_EXPECTED_PIPELINE_SHA256
+ARG REVIEWGUARD_EXPECTED_PIPELINE_SHA256=ee0557b5fa96eaa87af9b7524d2702669cbc10a70a67da0301ecf1ec6fdd6a28
 RUN test -n "$REVIEWGUARD_EXPECTED_PIPELINE_SHA256" \
     && printf '%s  %s\n' "$REVIEWGUARD_EXPECTED_PIPELINE_SHA256" /opt/reviewguard/model/pipeline.joblib | sha256sum --check --status \
     && python -c 'from pathlib import Path; from reviewguard.serving import load_pipeline; load_pipeline(Path("/opt/reviewguard/model"))'
