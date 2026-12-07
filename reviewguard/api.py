@@ -1,4 +1,4 @@
-"""Local inference API. The production entry point requires serving approval."""
+"""Inference API for local use and the noncommercial Vercel demo."""
 import asyncio
 import os
 from collections import OrderedDict

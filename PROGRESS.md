@@ -1,5 +1,14 @@
 # Progress
 
+## Public release and live Vercel demo (2026-12-07)
+
+**Status:** The owner approved public SVM weights under noncommercial terms and a free demo, then canceled the Render path. The public [repository](https://github.com/itsxfaizi/Review-Guard), [frontend](https://review-guard-frontend.vercel.app), and [API health endpoint](https://review-guard-api.vercel.app/health) are live. No Render service was created.
+
+- Released the character TF-IDF/Linear SVM model in `deployment/model/` with separate CC BY-NC-SA 3.0 model terms, corpus and paper credits, and no original dataset. Repository code remains MIT. The researcher's positive reply covered the described free, noncommercial uses; the [rights review](docs/RIGHTS_REVIEW.md) retains the third-party-review uncertainty.
+- Deployed the API as a Vercel Python Function with a root `app.py`, Python 3.13.18 and hash-locked root dependencies. The initial Vercel build rejected a `requirements.txt` include directive; commit `d8dad48` supplied the full lock contents and deployed successfully. Live `/health` returned `{"ready":true}`. A live analysis POST returned HTTP 200, a truthful label and signed margin `-0.5087177427232219`, with CORS allowing the exact frontend origin.
+- Changed the frontend's public API origin variable to `NEXT_PUBLIC_REVIEWGUARD_API_ORIGIN` in commit `cdcbfbd`; local typecheck and production build passed. Vercel's production deployment for that commit showed **Ready**. The live page analyzed the same 57-character hotel-review sample and displayed “Resembles truthful examples.” No hosted load, uptime, or cross-browser claim follows from this smoke test.
+- Recorded the Vercel-only hosting choice in [ADR-0003](docs/decisions/ADR-0003-vercel-demo-hosting.md). Older preparation sections below are historical and should not be read as the current release status.
+
 ## Public model and nonproduction deployment preparation (2026-12-04)
 
 **Status:** The owner requested public noncommercial SVM weights and selected Vercel Hobby plus Render Free for a demo. Local release preparation is in progress; no public repository, model upload or hosted service is claimed yet.

@@ -1,3 +1,18 @@
+# Deployment record
+
+## Live Vercel demo (2026-12-07)
+
+The owner authorized a public, noncommercial model release and a free demo. The public [Review-Guard repository](https://github.com/itsxfaizi/Review-Guard) includes the SVM pipeline under its separate [model terms](../deployment/model/MODEL_TERMS.md); the original corpus is not redistributed. The owner then dropped Render after its setup requested a payment card. No Render service was created. Both services now use Vercel Hobby; see [ADR-0003](decisions/ADR-0003-vercel-demo-hosting.md).
+
+| Service | Live address | Configuration and observed check |
+|---|---|
+| Frontend | https://review-guard-frontend.vercel.app | Git-connected `frontend/` project. Production deployment for commit `cdcbfbd` showed **Ready**. `NEXT_PUBLIC_REVIEWGUARD_API_ORIGIN` points to the Vercel API. A browser submission returned “Resembles truthful examples” for a 57-character sample. |
+| API | https://review-guard-api.vercel.app | Git-connected root project using `app.py`, the pinned Python runtime and hash-locked `requirements.txt`, with the public SVM bundle. Live `/health` returned `ready: true`; live analysis POST returned HTTP 200 with the exact frontend origin allowed by CORS. |
+
+The browser test used “The hotel was clean and quiet, with a helpful front desk.” The response is an estimate of resemblance to the training labels, not a determination that a real review is genuine or fraudulent. The model's domain evidence is limited to the historical English hotel-review corpus. The service is a nonproduction demo on a free plan; availability, quotas and behavior under load are not established by these smoke checks.
+
+The 2026-11-30 preparation below is retained as historical planning evidence. Its inactive-candidate instructions and release gates no longer describe the current deployment state.
+
 # M07-A deployment preparation (2026-11-30)
 
 **2026-12-04 release update:** The owner requested public SVM weights under noncommercial terms and selected Vercel Hobby plus Render Free for a nonproduction demo. The [rights review](RIGHTS_REVIEW.md) records the remaining third-party-review uncertainty. `deployment/model/` now contains the public model package, and `Dockerfile.render` can build from the reviewed repository. The November 30 preparation and gate below are historical; provider account access, a successful hosted build and live smoke checks are still pending. Render's [Free service guidance](https://render.com/docs/free) continues to exclude production applications, and [Vercel Hobby](https://vercel.com/docs/plans/hobby) remains personal/noncommercial.

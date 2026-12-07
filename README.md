@@ -14,6 +14,6 @@ For a model-backed Docker run that keeps the trained bundle local and outside th
 
 The [corpus rights and attribution review](docs/RIGHTS_REVIEW.md) records Dr. Ott's reply, source credits, and the remaining third-party-review uncertainty for release planning.
 
-## Deployment preparation status
+## Live noncommercial demo
 
-The user selected Vercel Hobby for the frontend and Render Free for the FastAPI backend as configuration candidates only. No provider account, integration, upload, or deployment was activated. Dr. Ott replied positively to the specified free, noncommercial model uses; remaining rights and attribution review is recorded in [progress](PROGRESS.md). Render Free is documented for non-production use; account eligibility and hosted behavior remain unverified. Local constrained checks and production browser/API tests passed. Readiness wait is bounded to 120 seconds, inference to six seconds, with manual cancellation/retry and preserved input. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for evidence, current official sources and release blockers.
+The [review page](https://review-guard-frontend.vercel.app) and [SVM API](https://review-guard-api.vercel.app/health) run on Vercel Hobby as a free, noncommercial demo. The [public repository](https://github.com/itsxfaizi/Review-Guard) includes the model under separate noncommercial terms. Render was dropped; no Render service was created. The live page completed a sample analysis on 2026-12-07. See [deployment evidence](docs/DEPLOYMENT.md) and [progress](PROGRESS.md) for the release record and limits.

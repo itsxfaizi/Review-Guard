@@ -1,6 +1,6 @@
 # ReviewGuard frontend
 
-The Next.js app is in `frontend/`. It sends review text directly from the browser to FastAPI, using the [Milestone 04 contract](API.md). Review text stays in page memory until cleared or the page is left. There is no application storage, analytics, or client-side review logging. The browser submits only `{"text":"…"}` to the configured API with credentials omitted.
+The Next.js app is in `frontend/`. The [live demo](https://review-guard-frontend.vercel.app) sends review text directly from the browser to the [Vercel FastAPI service](https://review-guard-api.vercel.app/health), using the [Milestone 04 contract](API.md). Review text stays in page memory until cleared or the page is left. There is no application storage, analytics, or client-side review logging. The browser submits only `{"text":"…"}` to the configured API with credentials omitted.
 
 ## Run locally
 
@@ -33,9 +33,9 @@ Open `http://localhost:3000`. The frontend expects `NEXT_PUBLIC_REVIEWGUARD_API_
 
 ## Behavior
 
-The counter counts Unicode code points. Validation checks non-whitespace input, the 10,000-code-point limit and the 64,000-byte UTF-8 JSON limit. After a user submits, the frontend polls only `GET /health` with bounded exponential backoff (500 ms to five seconds), a five-second per-probe timeout and a 75-second total bound. It proceeds only when the API reports `ready: true`; an explicit model-unavailable response ends polling early. It then sends one analysis POST with a six-second deadline. If readiness or analysis fails, the page preserves text and the user can retry; duplicate requests are blocked while analysis runs. There is no background polling or automatic analysis retry. Refresh or Clear resets the form.
+The counter counts Unicode code points. Validation checks non-whitespace input, the 10,000-code-point limit and the 64,000-byte UTF-8 JSON limit. After a user submits, the frontend polls only `GET /health` with bounded exponential backoff (500 ms to five seconds), a five-second per-probe timeout and a 120-second total bound. It proceeds only when the API reports `ready: true`; an explicit model-unavailable response ends polling early. It then sends one analysis POST with a six-second deadline. If readiness or analysis fails, the page preserves text and the user can retry; duplicate requests are blocked while analysis runs. There is no background polling or automatic analysis retry. Refresh or Clear resets the form.
 
-The result presents the predicted training label as resemblance to labeled examples. The signed margin is available in the Model score disclosure. Text measurements are validated against the API schema. The result does not use them as explanations. Evaluation covered an English hotel-review corpus. Other domains, markets and languages remain unverified. The [rights review](RIGHTS_REVIEW.md) specifies source credit to add before any public demo.
+The result presents the predicted training label as resemblance to labeled examples. The signed margin is available in the Model score disclosure. Text measurements are validated against the API schema. The result does not use them as explanations. Evaluation covered an English hotel-review corpus. Other domains, markets and languages remain unverified. The live page includes the source credits specified in the [rights review](RIGHTS_REVIEW.md).
 
 ## Verify on the host
 
